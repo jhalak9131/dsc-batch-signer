@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}Batch PDF Signing{% endblock %}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f4f6f8; margin: 0; padding: 0; color: #222; }
+  header { background: #1f3a5f; color: white; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header a { color: #cfe0f5; text-decoration: none; margin-left: 16px; font-size: 14px; }
+  main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .card { background: white; border-radius: 6px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .card h2 { margin-top: 0; font-size: 17px; color: #1f3a5f; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e0e0e0; font-size: 14px; }
+  .status-pending { color: #b8860b; font-weight: bold; }
+  .status-signing { color: #1f6fb2; font-weight: bold; }
+  .status-done { color: #1a7a3c; font-weight: bold; }
+  input[type=text], input[type=password], input[type=file] {
+    width: 100%; padding: 8px; margin: 6px 0 12px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+  }
+  label { font-size: 13px; font-weight: bold; color: #444; }
+  button {
+    background: #1f3a5f; color: white; border: none; padding: 10px 18px;
+    border-radius: 4px; cursor: pointer; font-size: 14px;
+  }
+  button:hover { background: #16304f; }
+  .flash { background: #fff3cd; border: 1px solid #ffe08a; padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 14px; }
+  .log-box { background: #0f172a; color: #d1e7ff; font-family: Consolas, monospace; font-size: 12px; padding: 10px; border-radius: 4px; max-height: 200px; overflow-y: auto; }
+  .pill { display: inline-block; background: #e8eef5; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 style="display:inline-block;">Batch PDF Digital Signing (LAN / Offline)</h1>
+  <a href="{{ url_for('index') }}">Upload</a>
+  <a href="{{ url_for('admin') }}">Officer / Sign Panel</a>
+</header>
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for m in messages %}
+        <div class="flash">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

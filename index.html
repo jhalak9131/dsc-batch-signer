@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Upload PDFs to Sign{% endblock %}
+{% block content %}
+
+<div class="card">
+  <h2>Upload PDFs for Signing</h2>
+  <p style="font-size:14px; color:#555;">
+    Select multiple PDF files. They will be queued for the signing officer
+    to digitally sign in one batch. Note your Batch ID after uploading so
+    you can download the signed files later.
+  </p>
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <label>PDF files (multiple allowed)</label>
+    <input type="file" name="pdfs" accept="application/pdf" multiple required>
+    <button type="submit">Upload for Signing</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>All Batches</h2>
+  {% if not batches %}
+    <p style="color:#777; font-size:14px;">No batches uploaded yet.</p>
+  {% else %}
+  <table>
+    <tr><th>Batch ID</th><th>Files</th><th>Status</th><th>Download</th></tr>
+    {% for batch_id, info in batches.items() %}
+    <tr>
+      <td>{{ batch_id }}</td>
+      <td>{{ info.files|length }} file(s)</td>
+      <td class="status-{{ info.status }}">{{ info.status }}</td>
+      <td>
+        {% if info.status == 'done' %}
+          <a href="{{ url_for('download', batch_id=batch_id) }}">Download signed .zip</a>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+{% endblock %}

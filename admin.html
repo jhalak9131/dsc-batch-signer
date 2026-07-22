@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Officer Sign Panel{% endblock %}
+{% block content %}
+
+<div class="card">
+  <h2>1. Detect USB Token</h2>
+  <form action="{{ url_for('admin_detect') }}" method="post">
+    <label>PKCS#11 library path (.dll / .so)</label>
+    <input type="text" name="lib_path" placeholder="e.g. C:\Windows\System32\eps2003csp11.dll" required>
+    <p style="font-size:12px; color:#777;">
+      Common paths for reference (edit token_profiles.py to add your vendor):
+      {% for name, path in profiles.items() %}
+        <span class="pill">{{ name }}: {{ path }}</span>
+      {% endfor %}
+    </p>
+    <button type="submit">Detect Token</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>2. Pending Batches — Sign</h2>
+  {% if not batches %}
+    <p style="color:#777; font-size:14px;">No batches uploaded yet.</p>
+  {% endif %}
+  {% for batch_id, info in batches.items() %}
+    <div style="border:1px solid #e0e0e0; border-radius:6px; padding:14px; margin-bottom:14px;">
+      <strong>Batch {{ batch_id }}</strong>
+      <span class="status-{{ info.status }}">{{ info.status }}</span>
+      — {{ info.files|length }} file(s): {{ info.files|join(', ') }}
+
+      {% if info.status != 'done' %}
+      <form action="{{ url_for('admin_sign', batch_id=batch_id) }}" method="post" class="sign-form" style="margin-top:10px;">
+        <label style="display:block; margin-bottom:8px;">
+          <input type="checkbox" name="demo_mode" class="demo-toggle">
+          <strong>Demo Mode</strong> — no real token needed (stamps a fake
+          "Signature Valid (Demo)" mark, for testing only)
+        </label>
+
+        <div class="demo-only" style="display:none;">
+          <label>Demo signer name</label>
+          <input type="text" name="demo_signer_name" value="Demo Signer">
+        </div>
+
+        <div class="token-only">
+          <label>PKCS#11 library path</label>
+          <input type="text" name="lib_path" class="token-required">
+
+          <label>Slot ID (from "Detect Token" above)</label>
+          <input type="text" name="slot_id" class="token-required">
+
+          <label>Token PIN</label>
+          <input type="password" name="pin" class="token-required">
+
+          <label>Certificate label (leave blank to use first found)</label>
+          <input type="text" name="cert_label">
+        </div>
+
+        <label>Reason</label>
+        <input type="text" name="reason" value="Approved">
+
+        <label>Location</label>
+        <input type="text" name="location">
+
+        <button type="submit">Sign This Batch</button>
+      </form>
+      {% endif %}
+
+      {% if info.log %}
+      <div class="log-box" style="margin-top:10px;">
+        {% for line in info.log %}{{ line }}<br>{% endfor %}
+      </div>
+      {% endif %}
+
+      {% if info.status == 'done' %}
+        <p><a href="{{ url_for('download', batch_id=batch_id) }}">Download signed .zip</a></p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+  // Toggle between Demo Mode and real-token fields on each sign form.
+  document.querySelectorAll('.sign-form').forEach(function (form) {
+    var checkbox = form.querySelector('.demo-toggle');
+    var demoOnly = form.querySelector('.demo-only');
+    var tokenOnly = form.querySelector('.token-only');
+    var tokenRequired = form.querySelectorAll('.token-required');
+
+    function update() {
+      var isDemo = checkbox.checked;
+      demoOnly.style.display = isDemo ? 'block' : 'none';
+      tokenOnly.style.display = isDemo ? 'none' : 'block';
+      tokenRequired.forEach(function (el) {
+        if (isDemo) {
+          el.removeAttribute('required');
+        } else {
+          el.setAttribute('required', 'required');
+        }
+      });
+    }
+
+    checkbox.addEventListener('change', update);
+    update();
+  });
+</script>
+{% endblock %}
